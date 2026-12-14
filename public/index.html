@@ -168,6 +168,23 @@ button{cursor:pointer}
 .empty b{font:400 28px "Secular One";display:block;margin-bottom:6px}
 .status{color:var(--soft);margin-top:12px}
 </style>
+<section class="admin wrap" id="admin" hidden>
+  <h2>העלאת סרטון קיים (מנהל)</h2>
+  <form id="af" novalidate>
+    <input type="text" id="aName" maxlength="40" placeholder="שם הרוקד/ת">
+    <select id="aRole"><option>נכד/ה</option><option>הורה</option><option>סבתא/סבא</option><option>אורח/ת</option></select>
+    <input type="text" id="aTitle" maxlength="60" placeholder="שם הריקוד (לא חובה)">
+    <input type="file" id="aFile" accept="video/*">
+    <button class="btn pink" id="aBtn" type="submit">להעלות</button>
+    <div id="aMsg" role="status"></div>
+  </form>
+</section>
+<style>
+.admin{padding-block:30px}
+.admin form{display:grid;gap:10px;max-width:520px;margin-top:14px;background:var(--card);border:3px solid var(--line);border-radius:20px;padding:18px}
+.admin input[type=text],.admin select{min-height:48px;border:3px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;color:#1d0b33}
+#aMsg{font-weight:700;min-height:1.4em}
+</style>
 <section class="gallery wrap" id="dancers">
   <div class="ghead">
     <h2>הרקדנים</h2>
@@ -347,7 +364,25 @@ async function load(){
 }
 load();setInterval(()=>{if(!document.hidden)load()},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
-if(adminKey)api('/api/admin?key='+encodeURIComponent(adminKey)).then(r=>{owner=!!r.ok;if(owner){ls('ora-admin',adminKey);render()}}).catch(()=>{});
+if(adminKey)api('/api/admin?key='+encodeURIComponent(adminKey)).then(r=>{owner=!!r.ok;if(owner){ls('ora-admin',adminKey);$('#admin').hidden=false;render()}}).catch(()=>{});
+/* admin: upload an existing video */
+$('#af').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const CH=2*1024*1024,f=$('#aFile').files[0],name=$('#aName').value.trim(),am=$('#aMsg');
+  if(!name||!f){am.textContent='חסר שם או סרטון';return}
+  if(f.size>CH*16){am.textContent='הסרטון גדול מ-32MB';return}
+  const id=rid(),n=Math.ceil(f.size/CH),b=$('#aBtn');b.disabled=true;
+  try{
+    for(let i=0;i<n;i++){
+      am.textContent='מעלה… '+Math.round(i/n*100)+'%';
+      const r=await fetch('/api/chunk?id='+id+'&n='+i,{method:'POST',headers:{'content-type':'application/octet-stream'},body:f.slice(i*CH,(i+1)*CH)});
+      if(!r.ok)throw new Error(r.status);
+    }
+    await api('/api/entry',{id,name,role:$('#aRole').value,title:$('#aTitle').value.trim(),type:f.type||'video/mp4',size:f.size,device:me});
+    am.textContent='עלה! ✔';$('#aName').value='';$('#aTitle').value='';$('#aFile').value='';load();
+  }catch(err){am.textContent='ההעלאה נכשלה ('+err.message+')'}
+  finally{b.disabled=false}
+});
 }
 </script>
 </body>
