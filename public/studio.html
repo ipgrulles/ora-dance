@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>אולפן הריקודים של אורה</title>
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff2e88;--yel:#ffd23f;--blue:#2b5cff;--ink:#1d0b33}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--ink);color:#fff;font:16px/1.5 Rubik,system-ui,sans-serif;overflow:hidden}
+button,a.btn{font:inherit;cursor:pointer}
+.app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--pink);border-bottom:3px solid var(--ink)}
+header img{width:46px;height:46px;border-radius:50%;border:3px solid var(--ink);animation:sway 1s ease-in-out infinite;transform-origin:50% 100%}
+header h1{font:400 20px/1.1 "Secular One",sans-serif;margin:0;text-shadow:2px 2px 0 var(--ink)}
+@keyframes sway{0%,100%{transform:rotate(-14deg) translateX(-4px)}50%{transform:rotate(14deg) translateX(4px)}}
+.stage{position:relative;flex:1;background:#000;overflow:hidden}
+#cam,#out{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cam.mir{transform:scaleX(-1)}
+#out{object-fit:contain;background:#000}
+#dance{position:absolute;top:12px;left:12px;width:34%;max-width:200px;border:3px solid var(--yel);border-radius:14px;background:#000;transform:scaleX(-1);box-shadow:3px 3px 0 var(--ink)}
+.count{position:absolute;inset:0;display:grid;place-items:center;font:400 160px "Secular One",sans-serif;color:var(--yel);text-shadow:6px 6px 0 var(--pink);pointer-events:none}
+.rec{position:absolute;top:14px;right:14px;background:#e0182d;padding:4px 12px;border-radius:99px;font-weight:700;display:flex;gap:6px;align-items:center}
+.rec::before{content:"";width:10px;height:10px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.intro{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--blue)}
+.intro h2{font:400 30px/1.1 "Secular One",sans-serif;margin:0 0 10px}
+.intro p{margin:0 0 18px;max-width:28em}
+.bar{display:flex;gap:10px;justify-content:center;align-items:center;padding:14px;background:var(--ink);flex-wrap:wrap}
+.btn{min-height:52px;padding:0 20px;border-radius:99px;border:3px solid #fff;background:var(--yel);color:var(--ink);font-weight:700;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.pink{background:var(--pink);color:#fff}
+.btn.ghost{background:transparent;color:#fff}
+.big{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:#e0182d;padding:0}
+.big.stop{background:#fff}
+.big.stop::after{content:"";display:block;width:26px;height:26px;margin:auto;background:#e0182d;border-radius:5px}
+.stage.bd #dance{top:0;left:0;width:100%;height:100%;max-width:none;object-fit:cover;border:0;border-radius:0;box-shadow:none}
+.stage.bd #cam{inset:auto;top:12px;left:12px;width:30%;max-width:170px;height:auto;aspect-ratio:3/4;border:3px solid var(--yel);border-radius:14px;z-index:2;box-shadow:3px 3px 0 var(--ink)}
+.count,.rec,.msg{z-index:4}.intro{z-index:5}
+.sheet{background:var(--ink);padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-top:3px solid var(--yel);max-height:62vh;overflow:auto}
+.sheet h2{font:400 24px/1.15 "Secular One",sans-serif;margin:0 0 10px;color:var(--yel)}
+.sheet p{margin:0 0 12px}
+.sheet input{width:100%;min-height:50px;border:3px solid #fff;border-radius:14px;padding:0 14px;font:inherit;font-size:16px;margin-bottom:10px;background:#fff;color:var(--ink)}
+.roles{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.roles button{min-height:44px;padding:0 14px;border-radius:99px;border:3px solid #fff;background:transparent;color:#fff;font:inherit;font-weight:700}
+.roles button[aria-pressed=true]{background:var(--yel);color:var(--ink);border-color:var(--yel)}
+.wide{width:100%;min-height:58px;font-size:19px}
+.row{display:flex;gap:10px;margin-top:10px}.row .btn{flex:1;min-height:46px;font-size:15px}
+.prog{height:14px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden;margin-bottom:8px}
+.prog i{display:block;height:100%;width:0;background:var(--yel);transition:width .3s}
+.smsg{min-height:1.4em;font-weight:700;margin-bottom:8px;color:var(--yel)}
+.msg{position:absolute;bottom:10px;left:10px;right:10px;text-align:center;background:rgba(29,11,51,.85);border-radius:12px;padding:8px;font-size:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><img src="ora.webp" alt=""><h1>אולפן הריקודים המוזרים של אורה</h1><a href="/" style="margin-inline-start:auto;color:#fff;font-weight:700">לתחרות ←</a></header>
+  <div class="stage bd" id="stage">
+    <video id="cam" class="mir" playsinline muted autoplay></video>
+    <video id="out" playsinline controls hidden></video>
+    <video id="dance" src="song.mp4" playsinline preload="auto"></video>
+    <div class="count" id="count" hidden></div>
+    <div class="rec" id="rec" hidden>מקליט <span id="tm">0</span></div>
+    <div class="intro" id="intro">
+      <div>
+        <h2>מוכנים לרקוד?</h2>
+        <p>הריקוד המקורי יופיע על כל המסך, אתם בחלון קטן בפינה, והשיר יישמר בתוך הסרטון שלכם. מעמידים את הטלפון, מתרחקים, ורוקדים!</p>
+        <button class="btn" id="start">להפעיל מצלמה</button>
+      </div>
+    </div>
+    <div class="msg" id="msg" hidden></div>
+  </div>
+  <div class="bar" id="barLive" hidden>
+    <button class="btn ghost" id="flip">החלפת מצלמה</button>
+    <button class="big" id="recBtn" aria-label="התחלת צילום"></button>
+    <button class="btn ghost" id="swap">החלפת גדול/קטן</button>
+  </div>
+  <div class="sheet" id="barDone" hidden>
+    <form id="sendForm" novalidate>
+      <h2>איזה ריקוד! שולחים לתחרות?</h2>
+      <input type="text" id="nm" maxlength="40" placeholder="איך קוראים לך?" autocomplete="given-name">
+      <div class="roles" id="roles">
+        <button type="button" data-r="נכד/ה">נכד/ה</button>
+        <button type="button" data-r="הורה">הורה</button>
+        <button type="button" data-r="סבתא/סבא">סבתא/סבא</button>
+        <button type="button" data-r="אורח/ת">אורח/ת</button>
+      </div>
+      <input type="text" id="ttl" maxlength="60" placeholder="שם הריקוד (לא חובה)">
+      <div class="prog" id="prog" hidden><i id="progBar"></i></div>
+      <div class="smsg" id="smsg" role="status"></div>
+      <button class="btn pink wide" id="sendBtn" type="submit">שליחה לתחרות</button>
+      <div class="row">
+        <button class="btn ghost" type="button" id="again">לצלם שוב</button>
+        <button class="btn ghost" type="button" id="save">שמירה לטלפון</button>
+      </div>
+    </form>
+    <div id="sentBox" hidden>
+      <h2>הריקוד עלה לתחרות! 🎉</h2>
+      <p>עכשיו אפשר לראות את כל הריקודים ולהצביע.</p>
+      <a class="btn pink wide" href="/#dancers">לכל הריקודים</a>
+      <div class="row"><button class="btn ghost" type="button" id="again2">לצלם עוד ריקוד</button></div>
+    </div>
+  </div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const cam=$('#cam'),dance=$('#dance'),out=$('#out');
+let stream=null,facing='user',ctx=null,dest=null,rec=null,chunks=[],blob=null,timer=null,stopping=false;
+
+function msg(t){const m=$('#msg');m.textContent=t;m.hidden=!t}
+
+async function openCam(){
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
+  cam.srcObject=stream;cam.classList.toggle('mir',facing==='user');
+  try{await cam.play()}catch(e){}
+}
+
+function setupAudio(){
+  if(ctx)return;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  ctx=new AC();
+  const src=ctx.createMediaElementSource(dance);
+  dest=ctx.createMediaStreamDestination();
+  src.connect(ctx.destination);src.connect(dest);
+}
+
+function pickType(){
+  const list=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'];
+  for(const t of list)if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))return t;
+  return '';
+}
+
+$('#start').addEventListener('click',async()=>{
+  try{
+    if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error('nosupport');
+    setupAudio();await ctx.resume();
+    await openCam();
+    $('#intro').hidden=true;$('#barLive').hidden=false;msg('');
+  }catch(e){
+    msg(e.message==='nosupport'?'הדפדפן הזה לא תומך בצילום. נסו Chrome או Safari מעודכן.':'אין גישה למצלמה. אשרו גישה למצלמה בהגדרות הדפדפן ונסו שוב.');
+  }
+});
+
+$('#flip').addEventListener('click',async()=>{facing=facing==='user'?'environment':'user';try{await openCam()}catch(e){msg('לא הצלחתי להחליף מצלמה')}});
+$('#swap').addEventListener('click',()=>$('#stage').classList.toggle('bd'));
+
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+$('#recBtn').addEventListener('click',async()=>{
+  if(rec&&rec.state==='recording'){stopRec();return}
+  await ctx.resume();
+  const b=$('#recBtn');b.disabled=true;
+  dance.currentTime=0;
+  const c=$('#count');c.hidden=false;
+  for(const n of [3,2,1]){c.textContent=n;await sleep(900)}
+  c.hidden=true;
+  const tracks=[...stream.getVideoTracks(),...dest.stream.getAudioTracks()];
+  const type=pickType();
+  try{rec=new MediaRecorder(new MediaStream(tracks),type?{mimeType:type,videoBitsPerSecond:2500000,audioBitsPerSecond:128000}:{})}
+  catch(e){rec=new MediaRecorder(new MediaStream(tracks))}
+  chunks=[];stopping=false;
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=done;
+  rec.start(1000);
+  try{await dance.play()}catch(e){msg('השיר לא התחיל — לחצו שוב')}
+  b.disabled=false;b.classList.add('stop');b.setAttribute('aria-label','עצירה');
+  $('#rec').hidden=false;const t0=Date.now();
+  timer=setInterval(()=>{$('#tm').textContent=Math.floor((Date.now()-t0)/1000)},250);
+});
+dance.addEventListener('ended',()=>{if(rec&&rec.state==='recording')stopRec()});
+
+function stopRec(){
+  if(stopping)return;stopping=true;
+  dance.pause();clearInterval(timer);
+  try{rec.stop()}catch(e){}
+}
+
+function done(){
+  $('#rec').hidden=true;$('#recBtn').classList.remove('stop');
+  const type=(rec.mimeType||'video/webm').split(';')[0];
+  blob=new Blob(chunks,{type});
+  out.src=URL.createObjectURL(blob);out.hidden=false;
+  cam.hidden=true;dance.hidden=true;
+  $('#barLive').hidden=true;$('#barDone').hidden=false;$('#sendForm').hidden=false;$('#sentBox').hidden=true;
+  smsg('');msg('');
+  if(blob.size>CH*16)smsg('הסרטון ארוך מדי — צלמו שוב קצר יותר.');
+}
+/* ---- send to contest ---- */
+const CH=2*1024*1024;
+const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+let device=ls('ora-device');if(!device){device=rid();ls('ora-device',device)}
+let role=ls('ora-role')||'';
+$('#nm').value=ls('ora-name')||'';
+function setRole(r){role=r;document.querySelectorAll('#roles button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===r))}
+if(role)setRole(role);
+$('#roles').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRole(b.dataset.r)});
+function smsg(t){$('#smsg').textContent=t}
+async function post(url,body,isJson){
+  for(let t=0;t<3;t++){
+    try{
+      const r=await fetch(url,{method:'POST',body:isJson?JSON.stringify(body):body,headers:isJson?{'content-type':'application/json'}:{'content-type':'application/octet-stream'}});
+      if(r.ok)return r.json();
+      if(r.status<500)throw new Error('bad '+r.status);
+    }catch(e){if(t===2||String(e.message).startsWith('bad'))throw e}
+    await sleep(1500);
+  }
+}
+$('#sendForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=$('#nm').value.trim();
+  if(!name){smsg('רגע — איך קוראים לך?');$('#nm').focus();return}
+  if(!role){smsg('בחרו מי אתם במשפחה');return}
+  if(!blob||blob.size>CH*16){smsg('אין סרטון לשלוח');return}
+  ls('ora-name',name);ls('ora-role',role);
+  const btn=$('#sendBtn');btn.disabled=true;$('#prog').hidden=false;
+  const id=rid(),n=Math.ceil(blob.size/CH);
+  try{
+    for(let i=0;i<n;i++){
+      smsg('שולח… '+Math.round(i/n*100)+'%');$('#progBar').style.width=(i/n*100)+'%';
+      await post('/api/chunk?id='+id+'&n='+i,blob.slice(i*CH,(i+1)*CH),false);
+    }
+    $('#progBar').style.width='100%';
+    await post('/api/entry',{id,name,role,title:$('#ttl').value.trim(),type:blob.type,size:blob.size,device},true);
+    try{const m=JSON.parse(ls('ora-mine')||'[]');m.push(id);ls('ora-mine',JSON.stringify(m))}catch(e){}
+    $('#sendForm').hidden=true;$('#sentBox').hidden=false;$('#ttl').value='';
+  }catch(err){smsg('השליחה לא הצליחה. בדקו אינטרנט ונסו שוב.')}
+  finally{btn.disabled=false;$('#prog').hidden=true;$('#progBar').style.width='0'}
+});
+
+$('#again2').addEventListener('click',()=>$('#again').click());
+$('#again').addEventListener('click',()=>{
+  if(out.src)URL.revokeObjectURL(out.src);
+  out.removeAttribute('src');out.hidden=true;cam.hidden=false;dance.hidden=false;
+  $('#barDone').hidden=true;$('#barLive').hidden=false;msg('');
+});
+
+$('#save').addEventListener('click',async()=>{
+  if(!blob)return;
+  const ext=blob.type.includes('mp4')?'mp4':'webm';
+  const name='ora-dance-'+Date.now()+'.'+ext;
+  const file=new File([blob],name,{type:blob.type});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'הריקוד שלי'});return}
+  }catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  msg('הסרטון נשמר.');
+});
+}
+</script>
+</body>
+</html>

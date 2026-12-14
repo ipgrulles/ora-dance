@@ -1,0 +1,8 @@
+{
+  "name": "ora-dance-contest",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "latest"
+  }
+}
