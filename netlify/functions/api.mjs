@@ -112,7 +112,7 @@ export default async (req) => {
       const e = await store.get("e/" + id, { type: "json" });
       if (!e) return new Response("not found", { status: 404 });
       const total = e.size;
-      const base = { "content-type": e.type, "accept-ranges": "bytes", "cache-control": "public, max-age=31536000, immutable" };
+      const base = { "content-type": e.type, "accept-ranges": "bytes", "cache-control": "private, no-store", "netlify-cdn-cache-control": "no-store", vary: "Range" };
       const range = req.headers.get("range");
       let start = 0, end = total - 1, status = 200;
       if (range) {
@@ -121,7 +121,7 @@ export default async (req) => {
         if (m[1] === "") { start = Math.max(0, total - Number(m[2])); }
         else { start = Number(m[1]); if (m[2] !== "") end = Number(m[2]); }
         if (start >= total) return new Response(null, { status: 416, headers: { "content-range": `bytes */${total}` } });
-        end = Math.min(end, total - 1, start + CH - 1); // at most one chunk's worth per answer
+        end = Math.min(end, total - 1);
         status = 206;
       }
       const headers = { ...base, "content-length": String(end - start + 1) };
