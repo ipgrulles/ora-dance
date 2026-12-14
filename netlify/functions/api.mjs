@@ -4,7 +4,13 @@ import { getStore } from "@netlify/blobs";
 
 const CH = 2 * 1024 * 1024;          // chunk size (must match the studio page)
 const MAX_CHUNKS = 16;               // ~32MB max per video
-const ADMIN_KEY = "4293fba22a1cd4ec"; // open the site once with ?admin=THIS to delete any dance
+// Only a SHA-256 fingerprint of the admin key is kept here, so the key itself stays secret.
+const ADMIN_HASH = "4e85fc5efe0daffe624f0eb055c867f87e540c9aa9a31d09616ad3a401254ca9";
+const isAdmin = async (k) => {
+  if (!k) return false;
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(k)));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("") === ADMIN_HASH;
+};
 
 const ID = /^[a-z0-9]{8,32}$/;
 const json = (data, status = 200) =>
@@ -87,7 +93,7 @@ export default async (req) => {
       if (!ID.test(id)) return json({ error: "bad id" }, 400);
       const e = await store.get("e/" + id, { type: "json" });
       if (!e) return json({ ok: true });
-      const ok = d.admin === ADMIN_KEY || (e.device && e.device === d.device);
+      const ok = (await isAdmin(d.admin)) || (e.device && e.device === d.device);
       if (!ok) return json({ error: "forbidden" }, 403);
       await store.delete("e/" + id);
       for (let i = 0; i < (e.chunks || MAX_CHUNKS); i++) await store.delete(`v/${id}/${i}`);
@@ -96,7 +102,7 @@ export default async (req) => {
 
     // ---- check admin key: GET /api/admin?key=..
     if (req.method === "GET" && route === "admin") {
-      return json({ ok: url.searchParams.get("key") === ADMIN_KEY });
+      return json({ ok: await isAdmin(url.searchParams.get("key")) });
     }
 
     // ---- play a video (with Range support for iPhone): GET /api/video/<id>
